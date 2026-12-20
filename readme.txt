@@ -4,3 +4,17 @@ git config --global user.name "sudo-snuggle" && \
 git config --global user.email "yz.yasiru@gmail.com" && \
 nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#gh -c gh auth login && \
 git clone https://github.com/sudo-snuggle/ilium.git ~/ilium
+
+
+##setup waydroid 
+1. copy sytem.zip and  vendor.zip to downloads folder 
+2. run this 
+
+sudo mkdir -p /etc/waydroid-extra/images && \
+nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#unzip -c sh -c '
+  sudo unzip -o ~/Downloads/*system.zip -d /etc/waydroid-extra/images && \
+  sudo unzip -o ~/Downloads/*vendor.zip -d /etc/waydroid-extra/images
+' && \
+rm -f ~/Downloads/*system.zip ~/Downloads/*vendor.zip && \
+sudo waydroid init -f && \
+sudo systemctl start waydroid-container

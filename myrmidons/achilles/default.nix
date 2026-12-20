@@ -7,7 +7,7 @@
   ./boot.nix
 
   ../../modules/desktop/kanata.nix
-
+  
   ];
 
   # Bootloader (UEFI)
@@ -19,7 +19,7 @@
     device = "/dev/disk/by-uuid/b6b0483d-8a2a-4a2e-a78b-340bf9330532";
   };
 
-  networking.hostName = "nixos";
+  networking.hostName = "achilles";
   networking.networkmanager.enable = true;
 
   # Time zone and locale
@@ -53,6 +53,9 @@ environment.sessionVariables = {
   MOZ_ENABLE_WAYLAND = "1";
   NIXOS_OZONE_WL = "1";
 };
+
+virtualisation.waydroid.enable = true;
+virtualisation.waydroid.package = pkgs.waydroid-nftables;
 
 programs.kdeconnect = {
   enable = true;
