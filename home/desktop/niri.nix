@@ -8,8 +8,6 @@
   home.packages = with pkgs; [
     alacritty
     wl-clipboard
-    grim
-    slurp
   ];
 
   programs.dank-material-shell = {
@@ -40,12 +38,15 @@
       }
     }
 
-    // --- Keyboard ---
+    // --- Input (Keyboard & Touchpad) ---
     input {
       keyboard {
         xkb {
           layout "us"
         }
+      }
+      touchpad {
+        tap
       }
     }
 
@@ -64,8 +65,8 @@
       // Kept on SUPER so normal Ctrl+V paste still works in apps
       Mod+V { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
 
-      // Screenshots (macOS-style + Print Screen custom region to clipboard)
-      Print { spawn "sh" "-c" "grim -g \"$(slurp)\" - | wl-copy"; }
+      // Screenshots (Niri built-in)
+      Print { screenshot; }
       Ctrl+Shift+3 { screenshot-screen; }
       Ctrl+Shift+4 { screenshot; }
       Ctrl+Shift+5 { screenshot-window; }
