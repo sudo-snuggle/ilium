@@ -29,7 +29,6 @@
   # KDE Plasma 6 + SDDM
   services.displayManager.ly.enable = true;
 
-  programs.mango.enable = true;
 
   # User account
   users.users.yasiru = {
