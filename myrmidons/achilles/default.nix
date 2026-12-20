@@ -1,0 +1,64 @@
+{ config, pkgs, ... }:
+
+
+{
+  imports = [
+  ./hardware-configuration.nix
+  ./boot.nix
+
+  ../../modules/desktop/kanata.nix
+
+  ];
+
+  # Bootloader (UEFI)
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  # LUKS encryption for root (/dev/sda7)
+  boot.initrd.luks.devices."cryptroot" = {
+    device = "/dev/disk/by-uuid/b6b0483d-8a2a-4a2e-a78b-340bf9330532";
+  };
+
+  networking.hostName = "nixos";
+  networking.networkmanager.enable = true;
+
+  # Time zone and locale
+  time.timeZone = "Asia/Colombo";
+  i18n.defaultLocale = "en_US.UTF-8";
+
+  # KDE Plasma 6 + SDDM
+  services.displayManager.ly.enable = true;
+
+  programs.mango.enable = true;
+
+  # User account
+  users.users.yasiru = {
+    isNormalUser = true;
+    description = "Yasiru";
+    extraGroups = [ "networkmanager" "wheel" ];
+  };
+
+
+  nixpkgs.config.allowUnfree = false;
+
+programs.niri.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    neovim
+    git
+    librewolf
+    vscodium
+  ];
+
+environment.sessionVariables = {
+  MOZ_ENABLE_WAYLAND = "1";
+  NIXOS_OZONE_WL = "1";
+};
+
+programs.kdeconnect = {
+  enable = true;
+  package = pkgs.valent;
+};
+
+  system.stateVersion = "26.11";
+}
