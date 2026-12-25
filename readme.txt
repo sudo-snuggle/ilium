@@ -18,3 +18,17 @@ nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#unzip -c sh
 rm -f ~/Downloads/*system.zip ~/Downloads/*vendor.zip && \
 sudo waydroid init -f && \
 sudo systemctl start waydroid-container
+
+
+##reset waydroid 
+
+sudo systemctl stop waydroid-container && \
+sudo rm -rf /etc/waydroid-extra/images /var/lib/waydroid/data ~/.local/share/waydroid /var/lib/waydroid/waydroid.cfg && \
+sudo mkdir -p /etc/waydroid-extra/images && \
+nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#unzip -c sh -c '
+  sudo unzip -o ~/Downloads/*system.zip -d /etc/waydroid-extra/images && \
+  sudo unzip -o ~/Downloads/*vendor.zip -d /etc/waydroid-extra/images
+' && \
+rm -f ~/Downloads/*system.zip ~/Downloads/*vendor.zip && \
+sudo waydroid init -f && \
+sudo systemctl start waydroid-container

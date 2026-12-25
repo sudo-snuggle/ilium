@@ -7,6 +7,7 @@
   ./boot.nix
 
   ../../modules/desktop/kanata.nix
+  ../../modules/laptop/tlp.nix
   
   ];
 
@@ -26,7 +27,6 @@
   time.timeZone = "Asia/Colombo";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # KDE Plasma 6 + SDDM
   services.displayManager.ly.enable = true;
 
 
@@ -47,6 +47,7 @@ programs.niri.enable = true;
     git
     librewolf
     vscodium
+    nautilus
   ];
 
 environment.sessionVariables = {

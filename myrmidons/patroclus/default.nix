@@ -3,6 +3,18 @@
 {
   imports = [
     ./hardware-configuration.nix
+
+    ../../modules/server/lidoff.nix
+    ../../modules/desktop/autologin.nix
+    ../../modules/server/docker.nix
+
+  ];
+
+    boot.kernelParams = [
+    "consoleblank=60"             # Turns off screen after 60s of inactivity
+    "button.lid_init_state=open"  # Ignores lid close state on startup
+    "video=eDP-1:d"
+    "video=HDMI-A-1:1920x1080@60"
   ];
 
   # Bootloader (adjust if the server uses legacy BIOS/GRUB instead)
@@ -19,14 +31,6 @@
   # Sway (minimal Wayland compositor)
   programs.sway = {
     enable = true;
-    wrapperFeatures.gtk = true;
-    extraPackages = with pkgs; [
-      foot      # lightweight Wayland terminal
-      fuzzel    # lightweight app launcher
-      swaylock
-      swayidle
-      wl-clipboard
-    ];
   };
 
   # Basic graphics/dbus support for Sway
@@ -36,21 +40,14 @@
   # SSH (ready for nixos-anywhere and post-install access)
   services.openssh = {
     enable = true;
-    settings = {
-      PermitRootLogin = "prohibit-password";
-      PasswordAuthentication = false;
-    };
+ 
   };
 
-  # Users
+  # User account
   users.users.yasiru = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" "video" "input" ];
-    openssh.authorizedKeys.keys = [
-      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL4iR8FDkF3jfuFvWNnndwbXIhcIjOCAZoLX5AUxPKjM yasiru@achilles
-
-
-    ];
+    description = "Yasiru";
+    extraGroups = [ "networkmanager" "wheel" ];
   };
 
 
@@ -63,8 +60,19 @@
     wget
   ];
 
+
+
+environment.sessionVariables = {
+  MOZ_ENABLE_WAYLAND = "1";
+  NIXOS_OZONE_WL = "1";
+};
+
+virtualisation.waydroid.enable = true;
+virtualisation.waydroid.package = pkgs.waydroid-nftables;
+
+
   # Enable flakes
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }

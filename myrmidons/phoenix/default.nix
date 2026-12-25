@@ -56,7 +56,6 @@
   environment.systemPackages = with pkgs; [
     git
     neovim
-    firefox
     librewolf
     zoom-us
   ];
