@@ -8,14 +8,37 @@
       "defaults"
       "nofail"
       "x-systemd.automount"
-      "x-systemd.idle-timeout=10min"
+      # No idle-timeout: containers keep this disk in use permanently
     ];
   };
 
   virtualisation.oci-containers.backend = "docker";
 
-  # Open the default ports in the firewall
-  networking.firewall.allowedTCPPorts = [ 3923 4533 8081 ];
+  networking.firewall.allowedTCPPorts = [ 3000 3923 4533 8081 8096 8150 8945 ];
+
+  # Create these up front so Docker doesn't create them as root
+  systemd.tmpfiles.rules = [
+    "d /home/yasiru/Videos/youtube 0755 yasiru users -"
+    "d /home/yasiru/docker/pinchflat 0755 yasiru users -"
+    "d /home/yasiru/docker/pinchtube/config 0755 yasiru users -"
+    "d /home/yasiru/docker/pinchtube/cache 0755 yasiru users -"
+    "d /home/yasiru/docker/telegram 0755 yasiru users -"
+    "d /home/yasiru/docker/jellyfin 0755 yasiru users -"
+    "d /home/yasiru/docker/jellyfin/config 0755 yasiru users -"
+    "d /home/yasiru/docker/jellyfin/cache 0755 yasiru users -"
+    "d /var/lib/secrets 0700 root root -"
+"f /var/lib/secrets/navidrome.env 0600 root root -"
+  ];
+
+  # Only start these once the HDD is mounted, and make sure the folder exists
+  systemd.services.docker-telegram-downloader = {
+    unitConfig.RequiresMountsFor = "/mnt/ext";
+    preStart = "install -d -o 1000 -g 100 /mnt/ext/telegram";
+  };
+  systemd.services.docker-jellyfin = {
+    unitConfig.RequiresMountsFor = "/mnt/ext";
+    preStart = "install -d -o 1000 -g 100 /mnt/ext/telegram";
+  };
 
   virtualisation.oci-containers.containers = {
     copyparty = {
@@ -42,10 +65,9 @@
         "/home/yasiru/Music/navidrome:/navidrome"
         "/home/yasiru/Music/yasindu:/yasindu"
       ];
+      environmentFiles = [ "/var/lib/secrets/navidrome.env" ];
       environment = {
         ND_LASTFM_ENABLED = "true";
-        ND_LASTFM_APIKEY = "956a19b94112e184f4dca4a0dd015980";
-        ND_LASTFM_SECRET = "6bfc4969f1942cb838e45c68feef40ca";
         ND_SCANINTERVAL = "1h";
         ND_MUSICFOLDER = "/music";
         ND_ENABLEMEDIAFILECOVERART = "false";
@@ -66,6 +88,53 @@
         DEFAULT_OPTION_AUTO_START = "false";
         DOWNLOAD_MODE = "active";
       };
+    };
+
+    pinchflat = {
+      image = "ghcr.io/kieraneglin/pinchflat:latest";
+      ports = [ "8945:8945" ];
+      volumes = [
+        "/home/yasiru/docker/pinchflat:/config"
+        "/home/yasiru/Videos/youtube:/downloads"
+      ];
+      environment.TZ = "Asia/Colombo";
+    };
+
+    pinchtube = {
+      image = "ghcr.io/cosmicthing2/pinchtube:latest";
+      ports = [ "8150:8080" ];
+      volumes = [
+        "/home/yasiru/Videos/youtube:/media:ro"
+        "/home/yasiru/docker/pinchtube/config:/config"
+        "/home/yasiru/docker/pinchtube/cache:/cache"
+      ];
+      environment = {
+        PUID = "1000";
+        PGID = "100";
+        TZ = "Asia/Colombo";
+      };
+    };
+
+    telegram-downloader = {
+      image = "ghcr.io/botnick/telegram-media-downloader:latest";
+      ports = [ "3000:3000" ];
+      volumes = [
+        "/home/yasiru/docker/telegram:/app/data"
+        "/mnt/ext/telegram:/app/data/downloads"
+      ];
+      environment.TZ = "Asia/Colombo";
+    };
+
+    jellyfin = {
+      image = "docker.io/jellyfin/jellyfin:latest";
+      ports = [ "8096:8096" ];
+      user = "1000:100";
+      volumes = [
+        "/home/yasiru/docker/jellyfin/config:/config"
+        "/home/yasiru/docker/jellyfin/cache:/cache"
+        "/mnt/ext/telegram:/media/telegram:ro"
+      ];
+      environment.TZ = "Asia/Colombo";
     };
   };
 }

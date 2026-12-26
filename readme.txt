@@ -32,3 +32,9 @@ nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#unzip -c sh
 rm -f ~/Downloads/*system.zip ~/Downloads/*vendor.zip && \
 sudo waydroid init -f && \
 sudo systemctl start waydroid-container
+
+
+## setup teleram downloader pw
+read -rsp "New password: " P; echo
+printf '%s\n' "$P" | sudo docker exec -i telegram-downloader tgdl-server setup --password-stdin
+unset P

@@ -29,6 +29,11 @@
 
   services.displayManager.ly.enable = true;
 
+  hardware.bluetooth = {
+  enable = true;
+  powerOnBoot = true;
+};
+
 
   # User account
   users.users.yasiru = {
@@ -48,6 +53,9 @@ programs.niri.enable = true;
     librewolf
     vscodium
     nautilus
+
+    python3 
+    jq
   ];
 
 environment.sessionVariables = {

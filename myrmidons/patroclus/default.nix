@@ -6,7 +6,11 @@
 
     ../../modules/server/lidoff.nix
     ../../modules/desktop/autologin.nix
+    ../../modules/server/dashboard.nix
+    ../../modules/server/ip.nix
     ../../modules/server/docker.nix
+
+
 
   ];
 
@@ -58,6 +62,8 @@
     htop
     curl
     wget
+   python3 
+
   ];
 
 
